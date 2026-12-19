@@ -7,11 +7,19 @@ def emotion_detector(text_to_analyze):
     myobj = { "raw_document": { "text": text_to_analyze } }
     response = requests.post(url, json = myobj, headers=header)
 
+    if response.status_code == 400:
+        return {
+                'anger': None,
+                'disgust': None,
+                'fear': None,
+                'joy': None,
+                'sadness': None,
+                'dominant_emotion': None
+                }
+
     formatted_response = json.loads(response.text)
     
-    
     formatted_response = formatted_response['emotionPredictions'][0]['emotion']
-    
 
     anger_score = {'anger': formatted_response['anger']}
     disgust_score = {'disgust': formatted_response['disgust']}
@@ -20,7 +28,6 @@ def emotion_detector(text_to_analyze):
     sadness_score = {'sadness': formatted_response['sadness']}
 
     emotions = [anger_score, disgust_score, fear_score, joy_score, sadness_score]
-    
 
     dominant_emotion = anger_score
     for emotion in emotions:
